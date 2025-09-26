@@ -13,10 +13,6 @@ import {
   ModalHeader,
   ModalCloseButton,
   ModalBody,
-  ModalFooter,
-  Text,
-  Stack,
-  Select,
 } from "@chakra-ui/react";
 import { DeleteIcon, EditIcon, AddIcon } from "@chakra-ui/icons";
 import ProductForm from "../components/ProductForm";
@@ -30,10 +26,9 @@ export default function Home() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editProduct, setEditProduct] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5; // quantos produtos por página
+  const itemsPerPage = 5;
   const toast = useToast();
 
-  // Exclusão
   const handleDeleteClick = (product) => {
     setProductToDelete(product);
     setIsDeleteOpen(true);
@@ -50,7 +45,6 @@ export default function Home() {
     });
   };
 
-  // Cadastro ou edição
   const handleEditClick = (product) => {
     setEditProduct(product);
     setIsFormOpen(true);
@@ -64,25 +58,14 @@ export default function Home() {
   const handleSaveProduct = (newProduct) => {
     if (editProduct) {
       setProducts(products.map((p) => (p.id === newProduct.id ? newProduct : p)));
-      toast({
-        title: "Produto editado",
-        status: "success",
-        duration: 2000,
-        isClosable: true,
-      });
+      toast({ title: "Produto editado", status: "success", duration: 2000, isClosable: true });
     } else {
       setProducts([newProduct, ...products]);
-      toast({
-        title: "Produto cadastrado",
-        status: "success",
-        duration: 2000,
-        isClosable: true,
-      });
+      toast({ title: "Produto cadastrado", status: "success", duration: 2000, isClosable: true });
     }
     setIsFormOpen(false);
   };
 
-  // Paginação
   const totalPages = Math.ceil(products.length / itemsPerPage);
   const paginatedProducts = products.slice(
     (currentPage - 1) * itemsPerPage,
@@ -93,34 +76,40 @@ export default function Home() {
     <Box
       minH="100vh"
       bgGradient="linear(to-r, #10316f, #1a3b91)"
-      p={6}
+      p={{ base: 4, md: 6 }}
       display="flex"
       justifyContent="center"
       alignItems="flex-start"
     >
       <Box
         bg="white"
-        p={{ base: 6, md: 10 }}
+        p={{ base: 4, md: 8 }}
         rounded="2xl"
         shadow="2xl"
-        w={{ base: "90%", md: "800px" }}
+        w={{ base: "100%", sm: "95%", md: "800px" }}
         maxW="95%"
         border="1px solid #ccc"
+        overflowX="auto"
       >
         <VStack spacing={6} align="stretch">
           {/* Cabeçalho */}
-          <HStack justifyContent="space-between">
+          <HStack justifyContent="space-between" flexWrap="wrap">
             <Heading as="h2" size="lg" color="#10316f">
               Lista de Produtos
             </Heading>
-            <Button leftIcon={<AddIcon />} colorScheme="blue" onClick={handleAddClick}>
+            <Button
+              leftIcon={<AddIcon />}
+              colorScheme="blue"
+              mt={{ base: 2, md: 0 }}
+              onClick={handleAddClick}
+            >
               Novo Produto
             </Button>
           </HStack>
 
-          {/* Tabela de produtos */}
-          <Box overflowX="auto" border="1px solid #eee" rounded="xl">
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          {/* Tabela de produtos responsiva */}
+          <Box overflowX="auto">
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "500px" }}>
               <thead style={{ backgroundColor: "#ebf4ff" }}>
                 <tr>
                   <th style={{ padding: "10px", textAlign: "left" }}>Nome</th>
@@ -141,12 +130,14 @@ export default function Home() {
                           icon={<EditIcon />}
                           aria-label="Editar"
                           colorScheme="teal"
+                          size="sm"
                           onClick={() => handleEditClick(product)}
                         />
                         <IconButton
                           icon={<DeleteIcon />}
                           aria-label="Remover"
                           colorScheme="red"
+                          size="sm"
                           onClick={() => handleDeleteClick(product)}
                         />
                       </HStack>
@@ -158,7 +149,7 @@ export default function Home() {
           </Box>
 
           {/* Paginação */}
-          <HStack justify="center" mt={4} spacing={2}>
+          <HStack justify="center" mt={4} spacing={2} flexWrap="wrap">
             <Button
               size="sm"
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
@@ -186,10 +177,10 @@ export default function Home() {
           </HStack>
         </VStack>
 
-        {/* Modal para cadastro/edição */}
-        <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} size="xl">
+        {/* Modal cadastro/edição */}
+        <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} size="full">
           <ModalOverlay />
-          <ModalContent>
+          <ModalContent m={{ base: 2, md: "auto" }} maxW="600px">
             <ModalHeader>{editProduct ? "Editar Produto" : "Novo Produto"}</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
@@ -202,7 +193,7 @@ export default function Home() {
           </ModalContent>
         </Modal>
 
-        {/* Dialog de confirmação de exclusão */}
+        {/* Confirmação exclusão */}
         {isDeleteOpen && (
           <AlertDialogConfirm
             isOpen={isDeleteOpen}
